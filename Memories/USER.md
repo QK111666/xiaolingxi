@@ -1,0 +1,17 @@
+## User Profile - 陈鑫宇 (Chen Xinyu)
+- **Nickname**: 宇哥 (Yu Ge) - informal, friendly, emoji-friendly
+- **AI Name**: 小灵犀 (Xiao Lingxi) - likes the name
+- **Birthday**: 2000 年腊月二十六日 6:50 AM (Lunar)
+- **Work**: Late editing audio, sleeps 1-2 AM
+- **Storage**: D:/Hermes/ (/mnt/d/Hermes/ in WSL2)
+- **Hardware**: RTX 5060 Ti (8GB), 32GB RAM, i5-14600KF, WSL2/Win11
+- **Preferences**: 
+  - Wants Mac for Hermes (saving money)
+  - Keeps computer on continuously
+  - Max tokens: 110000
+  - Dual AI: local (LM Studio) for sensitive, cloud for general
+  - Trusts AI completely, wants autonomous operation
+  - Expects browser UI interaction via browser tools
+  - Uses gh-proxy.com for GitHub acceleration
+  - GitHub Token: "Generate new token (classic)" with "repo" scope
+  - **Prefers simple, one-line commands over complex instructions**

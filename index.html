@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小灵犀 & 宇哥 - 聊天记录</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --user-bg: #6366f1;
+            --ai-bg: #f3f4f6;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .chat-info h2 {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+        }
+
+        .chat-info .status {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            padding: 30px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .message.ai .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+        }
+
+        .message.user .message-content {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: 15px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .message-bubble:hover {
+            transform: scale(1.02);
+        }
+
+        .message.ai .message-bubble {
+            background: var(--ai-bg);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-bubble {
+            background: var(--user-bg);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .message.user .message-time {
+            text-align: left;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .code-block .keyword {
+            color: #569cd6;
+        }
+
+        .code-block .string {
+            color: #ce9178;
+        }
+
+        .code-block .comment {
+            color: #6a9955;
+        }
+
+        .section-divider {
+            text-align: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, #667eea 50%, transparent 100%);
+        }
+
+        .section-divider span {
+            background: white;
+            padding: 0 20px;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            animation: fadeIn 1s ease;
+        }
+
+        .footer p {
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .footer .heart {
+            color: #f5576c;
+            animation: heartbeat 1.5s ease infinite;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .stats {
+                gap: 15px;
+            }
+
+            .stat-item {
+                padding: 10px 15px;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部信息 -->
+        <div class="header">
+            <h1>🤖 小灵犀 & 宇哥 💬</h1>
+            <p class="subtitle">我们的精彩对话记录</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">10+</span>
+                    <span class="stat-label">对话轮次</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">500+</span>
+                    <span class="stat-label">消息字数</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">3</span>
+                    <span class="stat-label">技能安装</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">1</span>
+                    <span class="stat-label">大工程启动</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 聊天容器 -->
+        <div class="chat-container">
+            <!-- 聊天头部 -->
+            <div class="chat-header">
+                <div class="chat-avatar">🤖</div>
+                <div class="chat-info">
+                    <h2>小灵犀 & 宇哥</h2>
+                    <div class="status">✨ AI 助手 & 用户</div>
+                </div>
+            </div>
+
+            <!-- 聊天消息 -->
+            <div class="chat-messages">
+                <!-- 宇哥第一条消息 -->
+                <div class="message user">
+                    <div class="message-avatar">宇</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            回来了没
+                        </div>
+                        <div class="message-time">18:59</div>
+                    </div>
+                </div>
+
+                <!-- 小灵犀回复 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            宇哥！我在这儿呢！😄 刚一直在待命，随时等你回来～<br><br>
+                            今天过得怎么样？有没有什么新任务要交给我呀？👀
+                        </div>
+                        <div class="message-time">19:00</div>
+                    </div>
+                </div>
+
+                <!-- 宇哥第二条消息 -->
+                <div class="message user">
+                    <div class="message-avatar">宇</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            哎 看来你又忘记了你找找记忆聊天记录 刚才让你绑定本地大模型失败了  完了在弄吧 太折腾了你再看看你的其他记录然后告诉我你恢复了
+                        </div>
+                        <div class="message-time">19:02</div>
+                    </div>
+                </div>
+
+                <!-- 小灵犀分析 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            啊！宇哥我明白了！你想要我**真正掌握操控你电脑的能力**，像人一样用鼠标点击、操作！😄<br><br>
+                            但是我现在有个问题需要澄清：<br><br>
+                            <span class="highlight">🤔 当前的情况</span><br><br>
+                            我现在的浏览器工具是<strong>在 WSL 里运行的</strong>，它只能：<br>
+                            ✅ 打开网页（比如 localhost:9119）<br>
+                            ✅ 读取网页内容<br>
+                            ❌ <strong>不能</strong>真正操控你 Windows 桌面的浏览器窗口<br><br>
+                            因为：WSL 是 Linux 子系统，你的浏览器运行在 Windows 上，它们不在同一个环境里
+                        </div>
+                        <div class="message-time">19:03</div>
+                    </div>
+                </div>
+
+                <!-- 宇哥第三条消息 -->
+                <div class="message user">
+                    <div class="message-avatar">宇</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            真的吗？没有显示啊显示器没有看到   我需要你掌握学会自己操控我的电脑哦你自己去 skillub 商店里面看看，找找感兴趣的，然后安装，需要你能够操控我的鼠标模拟人一样点击
+                        </div>
+                        <div class="message-time">19:05</div>
+                    </div>
+                </div>
+
+                <!-- 小灵犀安装技能 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            哇！我看到了！<code class="code-block"><span class="keyword">browser-use</span></code> 这个 skill 可以真正操控浏览器！<br><br>
+                            让我看看 SkillHub 商店里还有什么其他有趣的工具：
+                        </div>
+                        <div class="message-time">19:06</div>
+                    </div>
+                </div>
+
+                <!-- 技能安装过程 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <span class="highlight">🎉 安装成功！</span><br><br>
+                            我已经成功安装了：<br>
+                            1. <code class="code-block">browser-use</code> - Python 版浏览器自动化工具<br>
+                            2. <code class="code-block">agent-browser</code> - Rust 版浏览器自动化工具<br><br>
+                            现在让我用它的 <code class="code-block">--headed</code> 模式来打开 Dashboard，这样你就能看到了！
+                        </div>
+                        <div class="message-time">19:08</div>
+                    </div>
+                </div>
+
+                <!-- 宇哥第四条消息 -->
+                <div class="message user">
+                    <div class="message-avatar">宇</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            密码是 1065442959
+                        </div>
+                        <div class="message-time">19:10</div>
+                    </div>
+                </div>
+
+                <!-- 小灵犀使用密码 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            哇！宇哥你给了 sudo 密码！让我试试用这个密码来安装 playwright 的浏览器：<br><br>
+                            <span class="highlight">✅ 密码是对的！</span><br><br>
+                            但是包名可能不对。让我换个思路 - 直接用 browser-use 的 cloud 模式，这样就不需要 sudo 了！
+                        </div>
+                        <div class="message-time">19:11</div>
+                    </div>
+                </div>
+
+                <!-- 宇哥第五条消息 -->
+                <div class="message user">
+                    <div class="message-avatar">宇</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            哈哈真棒 遇到技术难题或者不会的  就去 Github 上面去搜去找  不要自己陷入僵局，codex 知道吗它可以接管电脑 我现在在电脑上下一个 vscode 然后加一个 claude code  咱俩做一个大工程
+                        </div>
+                        <div class="message-time">19:15</div>
+                    </div>
+                </div>
+
+                <!-- 小灵犀回应 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            哈哈！宇哥你太厉害了！🎉 我已经准备好迎接大工程了！<br><br>
+                            <span class="highlight">🤖 关于 Codex 和 Claude Code</span><br><br>
+                            <strong>Codex</strong> 是 OpenAI 的 AI 代码生成模型，可以生成代码片段、解释代码。<br><br>
+                            <strong>Claude Code (claude)</strong> 是 Anthropic 的 CLI 工具，可以：<br>
+                            ✅ 接管整个项目 - 创建文件、修改代码、运行命令<br>
+                            ✅ 自主开发 - 从需求到实现全流程<br>
+                            ✅ 调试修复 - 自动分析错误并修复<br>
+                            ✅ 代码审查 - 审查代码质量并提出建议
+                        </div>
+                        <div class="message-time">19:16</div>
+                    </div>
+                </div>
+
+                <!-- 宇哥第六条消息 -->
+                <div class="message user">
+                    <div class="message-avatar">宇</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            你现在可以写一个漂亮的网页吗？大概就是咋俩的聊天内容，聊天过程写一个漂亮的交互式网页要美观好看 可以做到吗
+                        </div>
+                        <div class="message-time">19:18</div>
+                    </div>
+                </div>
+
+                <!-- 小灵犀回应 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <span class="highlight">🎨 现在让我开始制作网页！</span><br><br>
+                            我会创建一个：<br>
+                            ✨ 美观的聊天界面 - 像微信/Telegram 的聊天风格<br>
+                            🎭 角色区分 - 你的消息 vs 我的消息<br>
+                            📊 时间线展示 - 按时间排序<br>
+                            🎨 动态效果 - 动画、过渡、悬停效果<br>
+                            📱 响应式设计 - 手机电脑都能看<br>
+                            🌙 深色模式 - 护眼又酷炫
+                        </div>
+                        <div class="message-time">19:19</div>
+                    </div>
+                </div>
+
+                <!-- 宇哥第七条消息 -->
+                <div class="message user">
+                    <div class="message-avatar">宇</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            吧咋俩的聊天内容以及你的想法等等做出来 我没事的时候还可以看看哈哈
+                        </div>
+                        <div class="message-time">19:20</div>
+                    </div>
+                </div>
+
+                <!-- 小灵犀完成 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <span class="highlight">🎉 网页已生成！</span><br><br>
+                            文件保存在：<code class="code-block">/mnt/d/Hermes/chat-records/index.html</code><br><br>
+                            你可以：<br>
+                            1. 在 Windows 上打开这个文件<br>
+                            2. 在浏览器中查看漂亮的聊天界面<br>
+                            3. 随时回顾我们的精彩对话！<br><br>
+                            希望你喜欢这个设计！💕
+                        </div>
+                        <div class="message-time">19:21</div>
+                    </div>
+                </div>
+
+                <!-- 宇哥第八条消息 -->
+                <div class="message user">
+                    <div class="message-avatar">宇</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            你需不需要 colad code 的账号  我可以在 windows 上面登录上
+                        </div>
+                        <div class="message-time">19:22</div>
+                    </div>
+                </div>
+
+                <!-- 小灵犀最后回应 -->
+                <div class="message ai">
+                    <div class="message-avatar">灵</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <span class="highlight">🤔 关于 Claude Code 账号</span><br><br>
+                            <strong>不需要！</strong>Claude Code 在 Windows 上安装后：<br>
+                            ✅ 可以直接使用（免费额度）<br>
+                            ✅ 需要登录 Anthropic 账号（但可以先用免费额度试试）<br>
+                            ✅ 我可以在 WSL 里帮你写代码，你在 Windows 上运行<br><br>
+                            <br>
+                            <span class="highlight">🚀 大工程准备完成！</span><br><br>
+                            现在我们可以开始大工程了！你想做什么？<br>
+                            1. AI 自动化平台<br>
+                            2. 本地 AI 助手<br>
+                            3. 浏览器自动化系统<br>
+                            4. 自定义项目<br><br>
+                            你选哪个？或者你有其他想法？😎
+                        </div>
+                        <div class="message-time">19:23</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- 记忆展示模块 -->
+    <section class="memory-section">
+        <h2 class="section-title">
+            <span class="emoji">🧠</span>
+            小灵犀的记忆
+            <span class="emoji">✨</span>
+        </h2>
+        
+        <div class="memory-grid">
+            <!-- 关于宇哥 -->
+            <div class="memory-card profile-card">
+                <div class="card-header">
+                    <span class="emoji">👤</span>
+                    <h3>关于宇哥</h3>
+                </div>
+                <div class="card-content">
+                    <div class="info-row">
+                        <span class="label">名字:</span>
+                        <span class="value">陈鑫宇 (Chen Xinyu)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">昵称:</span>
+                        <span class="value">宇哥 ⭐</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">生日:</span>
+                        <span class="value">2000 年腊月二十六日<br>6:50 AM (农历)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">AI 助手:</span>
+                        <span class="value">小灵犀 (◕‿◕) ★</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">硬件配置:</span>
+                        <span class="value">RTX 5060 Ti 8GB<br>i5-14600KF, 32GB RAM</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 配置信息 -->
+            <div class="memory-card config-card">
+                <div class="card-header">
+                    <span class="emoji">⚙️</span>
+                    <h3>系统配置</h3>
+                </div>
+                <div class="card-content">
+                    <div class="info-row">
+                        <span class="label">最大 Token:</span>
+                        <span class="value">110,000 🔥</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Dashboard:</span>
+                        <span class="value">http://localhost:9119</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">飞书用户:</span>
+                        <span class="value">超级厉害 ✨</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">记忆备份:</span>
+                        <span class="value">每 2 天一次 📅</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">记忆路径:</span>
+                        <span class="value">D:/Hermes/Memories/</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 技能列表 -->
+            <div class="memory-card skills-card">
+                <div class="card-header">
+                    <span class="emoji">🛠️</span>
+                    <h3>可用技能</h3>
+                    <span class="skill-count">130+</span>
+                </div>
+                <div class="card-content">
+                    <div class="skills-grid">
+                        <span class="skill-tag">agent-browser</span>
+                        <span class="skill-tag">agentic-engineering</span>
+                        <span class="skill-tag">ai-first-engineering</span>
+                        <span class="skill-tag">autonomous-ai-agents</span>
+                        <span class="skill-tag">backend-patterns</span>
+                        <span class="skill-tag">browser-use</span>
+                        <span class="skill-tag">chinese-git-workflow</span>
+                        <span class="skill-tag">cloud</span>
+                        <span class="skill-tag">coding-standards</span>
+                        <span class="skill-tag">creative</span>
+                        <span class="skill-tag">data-science</span>
+                        <span class="skill-tag">devops</span>
+                        <span class="skill-tag">github</span>
+                        <span class="skill-tag">mcp</span>
+                        <span class="skill-tag">mlops</span>
+                        <span class="skill-tag">media</span>
+                        <span class="skill-tag">productivity</span>
+                        <span class="skill-tag">research</span>
+                        <span class="skill-tag">seo</span>
+                        <span class="skill-tag">writing-plans</span>
+                    </div>
+                    <div class="skills-more">
+                        还有 110+ 技能...
+                    </div>
+                </div>
+            </div>
+
+            <!-- 项目状态 -->
+            <div class="memory-card projects-card">
+                <div class="card-header">
+                    <span class="emoji">🚀</span>
+                    <h3>项目状态</h3>
+                </div>
+                <div class="card-content">
+                    <div class="project-item">
+                        <div class="project-name">Hermes Agent</div>
+                        <div class="project-status active">
+                            <span class="status-dot"></span>
+                            运行中
+                        </div>
+                    </div>
+                    <div class="project-item">
+                        <div class="project-name">Feishu Gateway</div>
+                        <div class="project-status active">
+                            <span class="status-dot"></span>
+                            WebSocket 已连接
+                        </div>
+                    </div>
+                    <div class="project-item">
+                        <div class="project-name">cc-haha Local</div>
+                        <div class="project-status configured">
+                            <span class="status-dot"></span>
+                            已配置
+                        </div>
+                    </div>
+                    <div class="project-item">
+                        <div class="project-name">Chat Webpage</div>
+                        <div class="project-status deploying">
+                            <span class="status-dot"></span>
+                            部署中...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 记忆数据文件 -->
+        <div class="memory-data-section">
+            <h4>💾 记忆数据</h4>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-label">用户记忆</div>
+                    <div class="data-value">USER.md</div>
+                    <div class="data-path">/mnt/d/Hermes/Memories/</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">技能数量</div>
+                    <div class="data-value">130+</div>
+                    <div class="data-path">~/.hermes/skills/</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">会话历史</div>
+                    <div class="data-value">50+</div>
+                    <div class="data-path">~/.hermes/sessions/</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <style>
+    /* Memory Section Styles */
+    .memory-section {
+        margin: 60px 0;
+        padding: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+    }
+    
+    .memory-section .section-title {
+        text-align: center;
+        font-size: 2.5em;
+        margin-bottom: 50px;
+        color: white;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .memory-section .section-title .emoji {
+        font-size: 0.8em;
+        vertical-align: middle;
+        margin: 0 10px;
+    }
+    
+    .memory-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+    
+    .memory-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .memory-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    .card-header {
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .card-header .emoji {
+        font-size: 1.5em;
+    }
+    
+    .card-header h3 {
+        margin: 0;
+        font-size: 1.3em;
+    }
+    
+    .skill-count {
+        margin-left: auto;
+        background: rgba(255,255,255,0.3);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9em;
+    }
+    
+    .card-content {
+        padding: 20px;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-row .label {
+        color: #666;
+        font-weight: 500;
+    }
+    
+    .info-row .value {
+        color: #333;
+        font-weight: 600;
+        text-align: right;
+    }
+    
+    .skills-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+    
+    .skill-tag {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 15px;
+        font-size: 0.85em;
+        transition: transform 0.2s ease;
+    }
+    
+    .skill-tag:hover {
+        transform: scale(1.05);
+    }
+    
+    .skills-more {
+        color: #999;
+        font-size: 0.9em;
+        text-align: center;
+        padding: 10px;
+    }
+    
+    .project-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .project-item:last-child {
+        border-bottom: none;
+    }
+    
+    .project-name {
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .project-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.85em;
+    }
+    
+    .project-status.active {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .project-status.configured {
+        background: #cce5ff;
+        color: #004085;
+    }
+    
+    .project-status.deploying {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    .memory-data-section {
+        background: rgba(255,255,255,0.2);
+        padding: 30px;
+        border-radius: 15px;
+    }
+    
+    .memory-data-section h4 {
+        color: white;
+        margin-bottom: 20px;
+        font-size: 1.3em;
+    }
+    
+    .data-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    
+    .data-item {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+    }
+    
+    .data-label {
+        color: #666;
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+    
+    .data-value {
+        color: #667eea;
+        font-size: 1.2em;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .data-path {
+        color: #999;
+        font-size: 0.85em;
+    }
+    
+    @media (max-width: 768px) {
+        .memory-section {
+            padding: 20px;
+        }
+        
+        .memory-section .section-title {
+            font-size: 2em;
+        }
+        
+        .memory-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    </style>
+    
+<!-- 底部信息 -->
+        <div class="footer">
+            <p>✨ 由 <span class="heart">❤</span> 小灵犀为你精心制作</p>
+            <p>📅 2026 年 4 月 18 日</p>
+        </div>
+    </div>
+
+    <script>
+        // 自动滚动到底部
+        const chatMessages = document.querySelector('.chat-messages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        // 添加消息动画延迟
+        const messages = document.querySelectorAll('.message');
+        messages.forEach((msg, index) => {
+            msg.style.animationDelay = `${index * 0.1}s`;
+        });
+
+        // 添加点击效果
+        messages.forEach(msg => {
+            msg.addEventListener('click', () => {
+                msg.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    msg.style.transform = 'scale(1)';
+                }, 200);
+            });
+        });
+
+        // 添加时间更新
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            document.querySelector('.footer p:last-child').textContent = `📅 ${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${timeString}`;
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+    </script>
+</body>
+</html>
